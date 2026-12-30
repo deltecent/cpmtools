@@ -57,7 +57,8 @@ format, in which every CP/M sector is stored in a 137 byte slot together with
 a track/sector header, a stop byte and a checksum, and the slots are stored
 with the Altair skew.  It requires \fBseclen 128\fP and \fBsectrk 32\fP;
 \fBskewtab\fP must be the CP/M BIOS translation table (zero based), not the
-physical slot order.  Headers and checksums are verified when reading and
+physical slot order.  The track number, stop byte and checksum are verified
+when reading, but like in CP/M, the sector number is not.  Headers and checksums are
 regenerated when writing, and \fBmkfs.cpm\fP creates fully formatted images.
 It is not available when cpmtools is built with libdsk.
 .\"}}}

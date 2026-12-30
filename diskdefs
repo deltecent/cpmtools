@@ -1963,7 +1963,26 @@ end
 # CP/M 2.2 as shipped by MITS/Burcon/Mike Douglas: sector translation is the
 # BIOS table, the Altair skew and header/checksum slots are handled by
 # `hardsector altair'.  Tracks 2-5 are used for files in the system format.
+# The BIOS reserves two directory blocks (AL0=0C0h), although 64 entries fill
+# only one.
 diskdef altair
+  seclen 128
+  tracks 77
+  sectrk 32
+  blocksize 2048
+  maxdir 64
+  dirblks 2
+  boottrk 2
+  logicalextents 1
+  skewtab 0,8,16,24,2,10,18,26,4,12,20,28,6,14,22,30,1,9,17,25,3,11,19,27,5,13,21,29,7,15,23,31
+  hardsector altair
+  os 2.2
+end
+
+# The altair format as defined by cpmtools 2.24, which did not reserve block 1
+# and could allocate it to files.  Use it only to copy files off images written
+# by that version; fsck.cpm -f altair reports such files as having a bad block.
+diskdef altair-2.24
   seclen 128
   tracks 77
   sectrk 32

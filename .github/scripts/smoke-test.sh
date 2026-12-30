@@ -49,4 +49,31 @@ for fmt in ibm-3740 altair; do
     fi
     run fsck.cpm -f "$fmt" -n "$img"
 done
+
+echo "== altair hard sector details"
+img=$work/hs.img
+cat "$work/data.bin" "$work/data.bin" > "$work/big.bin"
+run mkfs.cpm -f altair "$img"
+run cpmcp -f altair "$img" "$work/big.bin" 0:big.bin
+# Blocks 0 and 1 are reserved: the first block pointer (directory at track 2,
+# slot 0, data at byte 3, pointers at byte 16) must be 2.
+block=$(od -An -tu1 -j $((2*32*137+3+16)) -N 1 "$img" | tr -d ' ')
+if [ "$block" != 2 ]; then
+    echo "error: altair: first file block is $block, expected 2" >&2
+    exit 1
+fi
+# A sector number CP/M would not check must not prevent reading: store the
+# physical slot number (17) in the header of track 6, sector 1.
+printf '\021' | dd of="$img" bs=1 seek=$(((6*32+17)*137+1)) conv=notrunc 2>/dev/null
+run cpmcp -f altair "$img" 0:big.bin "$work/out.bin"
+cmp "$work/big.bin" "$work/out.bin"
+rm -f "$work/out.bin"
+# Corrupt data must still be rejected.
+printf '\377\377' | dd of="$img" bs=1 seek=$(((6*32+17)*137+7)) conv=notrunc 2>/dev/null
+if run cpmcp -f altair "$img" 0:big.bin "$work/out.bin" 2>/dev/null; then
+    echo "error: altair: bad checksum not detected" >&2
+    exit 1
+fi
+rm -f "$work/out.bin"
+
 echo "smoke test passed"

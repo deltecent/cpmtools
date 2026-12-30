@@ -99,7 +99,8 @@ static const char *hsCheck(const unsigned char *slot, int track, int sector)
   if (hsIsDataTrack(track))
   {
     sum=(hsSum(slot+7,HS_PAYLOAD)+slot[2]+slot[3]+slot[5]+slot[6])&0xff;
-    ok=slot[1]==sector && slot[135]==0xff && slot[4]==sum;
+    /* like the CP/M BIOS, do not check the sector number in slot[1] */
+    ok=slot[135]==0xff && slot[4]==sum;
   }
   else
   {
