@@ -27,7 +27,7 @@ Useful `configure` options: `--with-diskdefs=PATH` (default `${datarootdir}/disk
 ## CI and releases
 
 - `.github/workflows/ci.yml` builds and smoke-tests on Linux, macOS and Windows for every pull request and push to `master`.
-- To release: update `VERSION` and `UPDATED` in `configure.in`, regenerate `configure` and the man pages, add the changes to `NEWS`, update the version in this file, and merge. Then push an annotated tag `vX.YY` (it must match `VERSION`). `.github/workflows/release.yml` builds the binaries for all platforms and creates a **draft** GitHub release, which is then given its notes and published by hand.
+- To release: update `VERSION` and `UPDATED` in `configure.in`, regenerate `configure` and the man pages, add the changes to `NEWS`, update the version in this file and, if needed, `README.md`, and merge. Then push an annotated tag `vX.YY` (it must match `VERSION`). `.github/workflows/release.yml` builds the binaries for all platforms and creates a **draft** GitHub release, which is then given its notes and published by hand.
 
 ## Architecture
 

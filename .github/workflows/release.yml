@@ -138,7 +138,7 @@ jobs:
           mkdir -p "$pkg"
           if [ "$RUNNER_OS" = Windows ]; then
             cp cpmls.exe cpmrm.exe cpmcp.exe cpmchmod.exe cpmchattr.exe \
-               mkfs.cpm.exe fsck.cpm.exe diskdefs README COPYING NEWS "$pkg/"
+               mkfs.cpm.exe fsck.cpm.exe diskdefs README.md COPYING NEWS "$pkg/"
             strip "$pkg"/*.exe
             # From another directory, the tools must find the diskdefs next
             # to them
@@ -153,7 +153,7 @@ jobs:
             make install DESTDIR="$PWD/stage"
             mv stage/usr/local/bin stage/usr/local/share "$pkg/"
             mkdir -p "$pkg/share/doc/cpmtools"
-            cp README COPYING NEWS "$pkg/share/doc/cpmtools/"
+            cp README.md COPYING NEWS "$pkg/share/doc/cpmtools/"
             # make install strips; strip drops the linker's signature, so the
             # macOS tools are signed here
             if [ "$RUNNER_OS" = macOS ]; then
