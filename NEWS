@@ -1,5 +1,7 @@
 Changes since 2.24:
 
+o  Added MITS Altair 88-MDS Minidisk hard sector image support (diskdef keyword
+   hardsector altairmini, diskdef altairmini)
 o  diskdef altair reserves two directory blocks, like the CP/M BIOS does.
    2.24 could allocate block 1 to files; use the diskdef altair-2.24 to copy
    such files off, and do not let fsck.cpm -f altair remove them

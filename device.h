@@ -12,6 +12,7 @@
  * including header, stop byte and checksum, not just the CP/M payload. */
 #define DEVICE_HS_NONE  0
 #define DEVICE_HS_ALTAIR 1 /* MITS 88-DCDD: 137 byte slots, 32 per track */
+#define DEVICE_HS_ALTAIRMINI 2 /* MITS 88-MDS: 137 byte slots, 16 per track */
 
 struct Device
 {

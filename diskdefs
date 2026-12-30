@@ -1995,6 +1995,21 @@ diskdef altair-2.24
   os 2.2
 end
 
+# MITS Altair 88-MDS 5.25" Minidisk, hard sector image (137 byte slots)
+# CP/M 2.2 by Mike Douglas.  Unlike the 8" format, there is no Altair skew.
+diskdef altairmini
+  seclen 128
+  tracks 35
+  sectrk 16
+  blocksize 1024
+  maxdir 32
+  boottrk 4
+  logicalextents 1
+  skewtab 0,2,4,6,8,10,12,14,1,3,5,7,9,11,13,15
+  hardsector altairmini
+  os 2.2
+end
+
 # FDC+ 8 MB virtual drive (drive type 7), hard sector image.
 # MITS never made an 8 MB drive: this is the FDC+ disk controller's
 # extension of the Altair 8" format to 2048 tracks, in the same 137 byte slots.

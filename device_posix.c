@@ -37,7 +37,7 @@ const char *Device_setGeometry(struct Device *this, int secLength, int sectrk, i
   return NULL;
 }
 /*}}}*/
-/* Hard sector support: MITS 88-DCDD format */ /*{{{*/
+/* Hard sector support: MITS 88-DCDD and 88-MDS formats */ /*{{{*/
 /* An Altair 8" floppy stores each CP/M sector in a 137 byte slot, 32 slots
  * per track.  The slot layout differs between the system tracks (0-5) and
  * the data tracks (6 and up, wrapping every 128 tracks on 8 MB disks):
@@ -50,19 +50,23 @@ const char *Device_setGeometry(struct Device *this, int secLength, int sectrk, i
  * The sector number handed to Device_readSector/Device_writeSector is the
  * CP/M BIOS sector before the Altair skew; data tracks store it at
  * physical slot (sector*17) mod 32.
+ *
+ * The 5.25" Minidisk (88-MDS) uses the same slot layouts, but has 16 slots per
+ * track, its data tracks start at 4 and there is no Altair skew.
  */
 #define HS_SLOT      137
 #define HS_DATATRACK 6
+#define HS_MINIDATATRACK 4
 #define HS_PAYLOAD   128
 
-static int hsIsDataTrack(int track)
+static int hsIsDataTrack(const struct Device *this, int track)
 {
-  return (track&0x7f)>=HS_DATATRACK;
+  return (track&0x7f)>=(this->hardsector==DEVICE_HS_ALTAIRMINI ? HS_MINIDATATRACK : HS_DATATRACK);
 }
 
 static off_t hsSlotOffset(const struct Device *this, int track, int sector)
 {
-  int phys=hsIsDataTrack(track) ? (sector*17)&31 : sector;
+  int phys=this->hardsector==DEVICE_HS_ALTAIR && hsIsDataTrack(this,track) ? (sector*17)&31 : sector;
 
   return (off_t)(track*this->sectrk+phys)*HS_SLOT+this->offset;
 }
@@ -86,7 +90,7 @@ static const char *hsRead(const struct Device *this, int track, int sector, unsi
   return NULL;
 }
 
-static const char *hsCheck(const unsigned char *slot, int track, int sector)
+static const char *hsCheck(const struct Device *this, const unsigned char *slot, int track, int sector)
 {
   static char msg[64];
   int sum,ok;
@@ -96,7 +100,7 @@ static const char *hsCheck(const unsigned char *slot, int track, int sector)
     snprintf(msg,sizeof(msg),"bad track byte in hard sector %d/%d",track,sector);
     return msg;
   }
-  if (hsIsDataTrack(track))
+  if (hsIsDataTrack(this,track))
   {
     sum=(hsSum(slot+7,HS_PAYLOAD)+slot[2]+slot[3]+slot[5]+slot[6])&0xff;
     /* like the CP/M BIOS, do not check the sector number in slot[1] */
@@ -120,10 +124,14 @@ const char *Device_setHardSector(struct Device *this, int type)
 {
   this->hardsector=DEVICE_HS_NONE;
   if (type==DEVICE_HS_NONE) return NULL;
-  if (type!=DEVICE_HS_ALTAIR) return "unknown hard sector format";
-  if (this->secLength!=HS_PAYLOAD || this->sectrk!=32)
+  if (type!=DEVICE_HS_ALTAIR && type!=DEVICE_HS_ALTAIRMINI) return "unknown hard sector format";
+  if (type==DEVICE_HS_ALTAIR && (this->secLength!=HS_PAYLOAD || this->sectrk!=32))
   {
     return "hardsector altair requires seclen 128 and sectrk 32";
+  }
+  if (type==DEVICE_HS_ALTAIRMINI && (this->secLength!=HS_PAYLOAD || this->sectrk!=16))
+  {
+    return "hardsector altairmini requires seclen 128 and sectrk 16";
   }
   this->hardsector=type;
   return NULL;
@@ -152,8 +160,8 @@ const char *Device_readSector(const struct Device *this, int track, int sector, 
     unsigned char slot[HS_SLOT];
     const char *err;
 
-    if ((err=hsRead(this,track,sector,slot)) || (err=hsCheck(slot,track,sector))) return err;
-    memcpy(buf,slot+(hsIsDataTrack(track)?7:3),HS_PAYLOAD);
+    if ((err=hsRead(this,track,sector,slot)) || (err=hsCheck(this,slot,track,sector))) return err;
+    memcpy(buf,slot+(hsIsDataTrack(this,track)?7:3),HS_PAYLOAD);
     return (const char*)0;
   }
   if (lseek(this->fd,(off_t)(((sector+track*this->sectrk)*this->secLength)+this->offset),SEEK_SET)==-1) 
@@ -190,7 +198,7 @@ const char *Device_writeSector(const struct Device *this, int track, int sector,
     /* keep what is there: bytes 2,3,5,6 of a data sector are not ours */
     if ((err=hsRead(this,track,sector,slot))) return err;
     slot[0]=(unsigned char)((track&0xff)|0x80);
-    if (hsIsDataTrack(track))
+    if (hsIsDataTrack(this,track))
     {
       slot[1]=(unsigned char)sector;
       memcpy(slot+7,buf,HS_PAYLOAD);

@@ -30,7 +30,7 @@ for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 \
     cat "$work/bytes" >> "$work/data.bin"
 done
 
-for fmt in ibm-3740 altair; do
+for fmt in ibm-3740 altair altairmini; do
     echo "== $fmt"
     img=$work/$fmt.img
     run mkfs.cpm -f "$fmt" "$img"
@@ -75,5 +75,22 @@ if run cpmcp -f altair "$img" 0:big.bin "$work/out.bin" 2>/dev/null; then
     exit 1
 fi
 rm -f "$work/out.bin"
+
+echo "== altairmini hard sector details"
+img=$work/mini.img
+run mkfs.cpm -f altairmini "$img"
+size=$(wc -c < "$img" | tr -d ' ')
+if [ "$size" != $((35*16*137)) ]; then
+    echo "error: altairmini: image size is $size" >&2
+    exit 1
+fi
+# Track 3 is the last system track (bytes 0-2: track, 0, 1), track 4 the first
+# data track (track, sector, 0), and slots are in sector order (no skew).
+sys=$(od -An -tu1 -j $(((3*16+5)*137)) -N 3 "$img" | tr -s ' ' | sed 's/^ //;s/ $//')
+dat=$(od -An -tu1 -j $(((4*16+5)*137)) -N 3 "$img" | tr -s ' ' | sed 's/^ //;s/ $//')
+if [ "$sys" != "131 0 1" ] || [ "$dat" != "132 5 0" ]; then
+    echo "error: altairmini: unexpected headers: $sys / $dat" >&2
+    exit 1
+fi
 
 echo "smoke test passed"
