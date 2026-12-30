@@ -29,7 +29,7 @@ A diskdefs file consists of one or more entries of the format:
   [\fBoffset\fP \fIsize\fP]
   [\fBlogicalextents\fP \fIcount\fP]
   [\fBlibdsk:format\fP \fIname\fP]
-  [\fBhardsector\fP \fBaltair\fP]
+  [\fBhardsector\fP \fBaltair\fP|\fBaltairmini\fP]
 \fBend\fP
 .RE
 .fi
@@ -60,7 +60,13 @@ with the Altair skew.  It requires \fBseclen 128\fP and \fBsectrk 32\fP;
 physical slot order.  The track number, stop byte and checksum are verified
 when reading, but like in CP/M, the sector number is not.  Headers and checksums are
 regenerated when writing, and \fBmkfs.cpm\fP creates fully formatted images.
-It is not available when cpmtools is built with libdsk.
+.PP
+\fBhardsector altairmini\fP selects the format of the MITS Altair 88-MDS
+Minidisk.  It uses the same slots, but data tracks begin at track 4 instead
+of 6 and there is no Altair skew.  It requires \fBseclen 128\fP and
+\fBsectrk 16\fP.
+.PP
+The hard sector formats are not available when cpmtools is built with libdsk.
 .\"}}}
 .SH "SEE ALSO" \"{{{
 .IR cpm (5)

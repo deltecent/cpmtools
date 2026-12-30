@@ -909,6 +909,7 @@ static int diskdefReadSuper(struct cpmSuperBlock *d, char const *format)
         else if (strcmp(argv[0],"hardsector")==0)
         {
           if (strcmp(argv[1],"altair")==0) d->hardsector=DEVICE_HS_ALTAIR;
+          else if (strcmp(argv[1],"altairmini")==0) d->hardsector=DEVICE_HS_ALTAIRMINI;
           else
           {
             fprintf(stderr,"%s: invalid hardsector type `%s' in line %d\n",cmd,argv[1],ln);
