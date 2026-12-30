@@ -2770,8 +2770,8 @@ IFS=$ac_save_IFS
 case $host_os in *\ *) host_os=`printf '%s\n' "$host_os" | sed 's/ /-/g'`;; esac
 
 
-VERSION=2.24
-UPDATED='October 12, 2026'
+VERSION=2.25
+UPDATED='December 30, 2026'
 
 DEVICE="posix"
 TERM="curses"
