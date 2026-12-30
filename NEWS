@@ -1,3 +1,11 @@
+Changes since 2.24:
+
+o  diskdef altair reserves two directory blocks, like the CP/M BIOS does.
+   2.24 could allocate block 1 to files; use the diskdef altair-2.24 to copy
+   such files off, and do not let fsck.cpm -f altair remove them
+o  Do not reject Altair hard sectors with an unexpected sector number, because
+   CP/M reads them
+
 Changes since 2.23:
 
 o  Added MITS Altair 88-DCDD hard sector image support (diskdef keyword
